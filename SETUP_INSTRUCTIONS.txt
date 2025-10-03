@@ -1,0 +1,223 @@
+╔═══════════════════════════════════════════════════════════════╗
+║        UNIVERSITY ELECTIONS - VOTERS WEB APP SETUP           ║
+║                     Complete Setup Guide                      ║
+╚═══════════════════════════════════════════════════════════════╝
+
+🎯 STEP 1: CREATE DATABASE TABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go to your Supabase Dashboard: https://supabase.com/dashboard
+2. Select your project (sawbrjcotisqhjwhrick)
+3. Click on "SQL Editor" in the left sidebar
+4. Open the file: database_setup.sql (in this project)
+5. Copy ALL the SQL commands from database_setup.sql
+6. Paste them into the Supabase SQL Editor
+7. Click "Run" button to execute all queries
+
+✅ This will create:
+   - candidates table
+   - votes table (with IP tracking and timezone support)
+   - students table
+   - election_settings table (enhanced with branding options)
+   - admin_roles table (for role-based access)
+   - position_schedules table (different timing per position)
+   - audit_logs table
+   - Storage bucket for candidate photos
+   - All necessary security policies (RLS)
+   - Helper functions for statistics and validation
+
+
+🎯 STEP 2: CREATE ADMIN USER ACCOUNT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. In Supabase Dashboard, click "Authentication" in left sidebar
+2. Click "Users" tab
+3. Click "Add User" button
+4. Enter admin credentials:
+
+   Email: admin@election.com
+   Password: Admin@2024!
+
+   (You can change these later)
+
+5. Click "Create user"
+
+✅ Your admin account is now ready!
+
+
+🎯 STEP 3: VERIFY APPLICATION IS WORKING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Refresh your web application (it's already running)
+2. You should see the voter page (no candidates yet)
+3. Click "Admin Login" button (bottom right)
+4. Login with the credentials you created:
+   Email: admin@election.com
+   Password: Admin@2024!
+
+
+🎯 STEP 4: ADD YOUR FIRST CANDIDATES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+After logging in as admin:
+
+1. You'll see the Admin Control Panel
+2. Click "Candidates" tab
+3. Click "Add New Candidate" button
+4. Fill in candidate information:
+   - Name: e.g., "John Doe"
+   - Position: e.g., "President"
+   - Manifesto: Candidate's message (optional)
+   - Photo: Upload candidate's photo (optional)
+5. Click "Save Candidate"
+
+Repeat for all your candidates!
+
+💡 TIP: For President position, add exactly 3 candidates and they will
+   automatically display in left-middle-right layout as requested!
+
+
+🎯 STEP 5: TEST VOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Click "Logout" in admin panel
+2. You'll see the voter view with your candidates
+3. Click "Vote" button on any candidate
+4. Enter a test matric number: MAT/2023/001
+5. Click "Submit Vote"
+6. ✅ Vote recorded!
+
+Try voting again with the same matric number - it should reject it!
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    ADMIN PANEL FEATURES                       ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📊 DASHBOARD
+- View total votes, candidates, positions, and unique voters
+- Quick access buttons to other sections
+
+👤 CANDIDATES
+- Add new candidates
+- Edit existing candidates (name, position, manifesto, photo)
+- Delete candidates
+- Upload candidate photos to Supabase Storage
+
+🗳️ VOTERS
+- View all voters who have cast votes
+- See matric numbers, who they voted for, and when
+- Reset individual voter records (allow them to vote again)
+
+📈 RESULTS
+- Real-time results with bar charts
+- Filter by position
+- View vote counts per candidate
+- Refresh to update results
+
+💾 DATABASE
+- SQL Query Editor - Run any SQL query safely
+- Export votes to CSV
+- Export candidates to CSV  
+- Reset Election - Delete all votes (requires confirmation)
+
+📋 TABLE EDITOR
+- View and edit database tables directly
+- Select any table (candidates, votes, election_settings, audit_logs)
+- View all rows and columns
+- Edit or delete rows
+
+📁 STORAGE
+- View all uploaded files
+- Upload new files
+- Delete files
+- View file details (size, created date)
+
+⚙️ SETTINGS
+- Election Title - Customize the header text
+- Enable/Disable Voting - Open or close voting
+- Show Results to Voters - Toggle result visibility
+- Voting Start/End Time - Schedule voting periods
+
+📝 AUDIT LOGS
+- View all admin actions
+- Track who did what and when
+- Security and accountability
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                  VOTER PAGE FEATURES                          ║
+╚═══════════════════════════════════════════════════════════════╝
+
+✅ Students can:
+- View all candidates grouped by position
+- See candidate photos, names, positions, and manifestos
+- Click "Vote" button to cast their vote
+- Enter their matric number (format: MAT/YYYY/XXX)
+- Receive confirmation after voting
+- Cannot vote twice (system checks matric number)
+
+💡 Special Layout for Presidents:
+   When there are 3 President candidates, they automatically
+   display in a left-middle-right layout as requested!
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                  IMPORTANT INFORMATION                        ║
+╚═══════════════════════════════════════════════════════════════╝
+
+🔒 SECURITY
+- Admin authentication via Supabase Auth
+- Row Level Security (RLS) enabled on all tables
+- Audit logs track all admin actions
+- Voters identified by matric number (no personal data stored)
+
+📊 DATA
+- No demo/mock data used - all data is live from Supabase
+- Real-time updates when viewing results
+- Votes are permanent (unless reset by admin)
+
+🔑 CREDENTIALS
+Your Supabase credentials are already configured:
+- URL: https://sawbrjcotisqhjwhrick.supabase.co
+- Anon Key: (already in code)
+- Service Role: (for advanced operations)
+
+⚠️ REMEMBER TO:
+1. Run the SQL setup commands in Supabase SQL Editor
+2. Create your admin user in Supabase Authentication
+3. Change default admin password after first login
+4. Test voting with a matric number before going live
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    TROUBLESHOOTING                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+❌ "Unable to load candidates" error?
+   → Run the SQL setup commands in Supabase SQL Editor
+
+❌ "Invalid credentials" when logging in?
+   → Create admin user in Supabase Dashboard > Authentication
+
+❌ "Already voted" but haven't voted?
+   → Use Admin Panel > Voters tab > Reset that voter
+
+❌ Photos not uploading?
+   → Check Storage bucket is created (see SQL setup)
+
+❌ Results not showing?
+   → Click Refresh button in Results tab
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                   NEED HELP?                                  ║
+╚═══════════════════════════════════════════════════════════════╝
+
+Check these files in your project:
+- database_setup.sql - All SQL commands for setup
+- SETUP_INSTRUCTIONS.txt - This file
+- replit.md - Technical documentation
+
+Everything is configured and ready to go!
+Just complete the database setup steps above and you're live! 🚀

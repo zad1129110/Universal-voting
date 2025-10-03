@@ -1,0 +1,1 @@
+window.ENV = { TELEGRAM_ADMIN_CHAT_ID: "7034170196", PLATFORM: "replit", API_BASE_URL: "/api" };
