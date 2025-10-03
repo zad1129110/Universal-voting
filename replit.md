@@ -1,51 +1,125 @@
-# University Elections - Voters Web App
+# University Election Voting System
 
 ## Overview
 
-This project is a comprehensive web-based voting system for university elections. It features distinct interfaces for voters and administrators, aiming to streamline the election process from candidate management to real-time result tabulation. The system is designed to provide a secure, efficient, and transparent platform for university elections, offering advanced administrative control and a user-friendly voting experience. Key capabilities include real-time results visualization, robust security through Supabase, and versatile deployment options.
+This is a comprehensive web-based voting system designed for university elections. It features a dual-interface architecture with separate views for voters and administrators, integrating Telegram bots for remote management and real-time notifications. The system is built as a serverless application that can be deployed to any Node.js hosting platform.
+
+The application manages the complete election lifecycle including candidate registration, voter validation, vote casting, real-time results tracking, and administrative controls. It emphasizes security, real-time updates, and ease of management through both web and Telegram interfaces.
 
 ## User Preferences
 
-- Communication: Simple, everyday language
-- Code Style: Clean, well-commented JavaScript
-- No mock data: Always use real Supabase data
-- Security first: Proper authentication and RLS
+Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 
-The application employs a modern web architecture with a clear separation of concerns, leveraging Supabase for its backend services.
+### Frontend Architecture
+- **Technology Stack**: Vanilla JavaScript, HTML5, and CSS3 with no frontend frameworks
+- **UI Pattern**: Single-page application (SPA) with modal-based interactions
+- **Dual View System**: 
+  - Voter interface for students to browse candidates and cast votes
+  - Admin control panel with 9+ management sections (dashboard, candidates, students, voters, settings, results, reports, storage, SQL editor)
+- **Visualization**: Chart.js v4.4.0 for real-time election results and analytics
+- **Theming**: 25+ customizable themes including dark modes, glassy effects, neon colors, and glowing variants
+- **Responsive Design**: Mobile-first approach with custom CSS gradients
 
-### UI/UX Decisions
-- **Design:** Custom responsive design with gradient themes.
-- **Templates:** Single-page application structure heavily utilizing modals for interactive elements.
-- **Charts:** Chart.js is integrated for dynamic and clear visualization of election results.
+### Backend Architecture
+- **Database**: Supabase (PostgreSQL) with Row Level Security (RLS) policies
+- **Authentication**: Supabase Auth for admin login
+- **Storage**: Supabase Storage for candidate photos and file exports
+- **API Proxy**: Express.js server (v5.1.0) on port 5000 acting as middleware for Telegram API calls
+- **Serverless Functions**: Platform-agnostic API endpoints (`/api/*`) for Telegram integration
+- **Real-time Updates**: Client-side polling with configurable intervals
+- **Heartbeat System**: Dual heartbeat (client and server) pinging database every 2 hours to maintain connection
 
-### Technical Implementations
-- **Frontend:** Built with vanilla JavaScript, HTML, and CSS, utilizing the Supabase client library for all data interactions.
-- **Backend (Supabase):** PostgreSQL database with Row Level Security (RLS) policies, Supabase Auth for admin authentication, and Supabase Storage for file management (e.g., candidate photos). Custom PostgreSQL functions are used for advanced statistics.
-- **Telegram Bot Integration:** A dual Telegram bot system (Bot A for commands, Bot B for notifications) provides comprehensive admin control and real-time updates. It supports over 35 commands for election management, candidate handling, voting controls, settings, database operations, and system monitoring.
-- **Universal Hosting:** The application is designed for universal deployment on any Node.js platform, with serverless function architecture for Telegram API proxying and a robust heartbeat system to maintain database activity.
-- **Security:** Implements Supabase Auth for admin login, RLS for data access control, environment variables for sensitive keys, CORS headers, and input validation to prevent common vulnerabilities.
-- **Error Handling:** Features an enhanced error console with detailed logging, automated AI error detection, global error monitoring, and health checks.
+### Database Schema
+Core tables include:
+- `candidates` - Candidate profiles with positions and manifestos
+- `votes` - Vote records with IP tracking and timezone support
+- `students` - Student registry for voter validation (matric number-based)
+- `election_settings` - Global election configuration and branding
+- `admin_roles` - Role-based access control
+- `position_schedules` - Position-specific voting schedules
+- `audit_logs` - Complete audit trail of admin actions
+- `heartbeat` - Connection monitoring table
 
-### Feature Specifications
-- **Voter Interface:** Allows students to view candidates grouped by position, with a special layout for President candidates, vote using matric number validation, and view manifestos and photos.
-- **Admin Panel:** A comprehensive dashboard with 9 main sections for managing candidates, voters, election settings, viewing live results, running SQL queries, editing database tables, managing storage, and reviewing audit logs.
-- **Results:** Real-time vote counts, bar charts, filtering by position, and automatic refresh. Declared winners are displayed with ranking and visual badges.
-- **Election Control:** Features switches for enabling/disabling voting, setting voting schedules, and controlling result visibility.
-- **Audit Logging:** Tracks all admin actions for accountability and security.
-- **Data Management:** CSV export for votes and candidates, and a SQL query editor for direct database interaction.
+### Telegram Bot Integration
+**Dual Bot System**:
+- **Bot A (Command & Control)**: @ZAO_realtimebot - Handles 35+ administrative commands
+  - Election management (`/status`, `/toggle_voting_on`, `/reset_election`)
+  - Candidate operations (`/candidates`, `/add_candidate`, `/remove_candidate`)
+  - Vote tracking (`/votes`, `/voters`, `/results`, `/analytics`)
+  - System controls (`/settings`, `/themes`, `/backup`, `/db_status`)
+  - Notifications (`/notify_on`, `/notify_off`)
+  - Error monitoring (`/Error`, `/logs`)
+  
+- **Bot B (Notifications)**: Real-time voter notifications (token requires verification)
 
-### System Design Choices
-- **Serverless Architecture:** Utilizes serverless functions (e.g., Netlify Functions, Vercel API) for efficient and scalable API interactions, particularly with the Telegram API.
-- **Platform Detection:** Configurable environment variables and auto-detection for deployment platforms ensure flexibility.
-- **Heartbeat System:** Client-side and server-side heartbeat mechanisms ensure continuous Supabase connection and server activity.
-- **Theming:** Over 25 themes, including various dark modes, glassy effects, neon, and special themes, are available for UI customization.
-- **File Structure:** Consolidated backend logic and a clean root directory for improved maintainability.
+**Polling Architecture**: 
+- Browser-based polling (no webhooks)
+- Separate polling intervals for each bot
+- Updates processed every 1 minute
+- Error notifications sent to admin chat
+
+### Security Implementation
+- Supabase Row Level Security (RLS) policies on all tables
+- Admin authentication via Supabase Auth
+- Environment variable protection for API keys
+- IP-based duplicate vote prevention
+- Matric number validation for voter eligibility
+- CORS configuration for cross-origin requests
+- Input sanitization and validation
+- Audit logging for all administrative actions
+
+### Platform Deployment Strategy
+**Universal Hosting Support**:
+- Platform-agnostic design works on any Node.js 18+ environment
+- Environment variable configuration for different platforms
+- Currently deployed on Replit (port 5000)
+- Support documented for Vercel, Netlify, Render, Railway, Fly.io
+- Static file serving with Express
+- Configurable API base URLs via `window.ENV`
+
+### Error Handling & Monitoring
+- Global error monitoring with detailed logging
+- Enhanced error console in admin panel
+- Automated AI error detection
+- Telegram notifications for critical errors
+- Health check endpoints
+- Database connection testing
+- Bot status verification
+
+### Data Management Features
+- CSV export for votes and candidates
+- SQL query editor for direct database access
+- File upload/download via Supabase Storage
+- Database backup via Telegram commands
+- Storage usage monitoring
+- Audit log retention
 
 ## External Dependencies
 
-- **Supabase JS Client (v2):** For all database interactions, authentication, and storage operations.
-- **Chart.js (v4.4.0):** Used for rendering interactive and real-time data visualizations in the results panel.
-- **Telegram Bot API:** Integrated for administrative control and notifications via the dual bot system.
-- **PostgreSQL:** The core database technology managed by Supabase, providing data storage and RLS.
+### Core Services
+- **Supabase**: Backend-as-a-Service platform providing PostgreSQL database, authentication, storage, and real-time capabilities
+  - URL: `https://sawbrjcotisqhjwhrick.supabase.co`
+  - Client library: `@supabase/supabase-js` v2 (CDN)
+  - S3-compatible storage endpoint for file management
+
+### Telegram Bot API
+- **Bot A Token**: Command and control interface (configured)
+- **Bot B Token**: Notification system (requires verification)
+- **Admin Chat ID**: 7034170196
+- API endpoint: `https://api.telegram.org/bot{token}/`
+
+### Frontend Libraries
+- **Chart.js v4.4.0**: Data visualization for election results and analytics (CDN)
+  - UMD build for browser compatibility
+
+### Node.js Dependencies
+- **express v5.1.0**: Web server and API proxy
+- **cors v2.8.5**: Cross-origin resource sharing middleware
+- **node-fetch v2.7.0**: HTTP client for Telegram API requests
+
+### Infrastructure
+- **Replit**: Current hosting platform
+- Port 5000 for HTTP server
+- Environment variables for sensitive configuration
